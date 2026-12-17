@@ -16,7 +16,7 @@ import (
 const currentRiftDungeonID int64 = 316
 
 // Explicit server rule requested by the operator; PVF originally permits unlimited entry.
-const currentRiftDailyLimit int64 = 3
+const currentRiftDailyLimit int64 = 99
 const currentParticularHellInfoMsgID uint16 = 829
 const currentParticularHellDungeonMsgID uint16 = 830
 
