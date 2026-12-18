@@ -139,6 +139,10 @@ func (s *Service) ensureAccountLevelRecords(
 			"source":                                "dnfbridge",
 			accountRecordBootstrapMetadataKey:       "true",
 			accountRecordBootstrapSourceMetadataKey: source,
+			// 2026-12-18: 新账号直接创建满级账户金库；存量账号由部署 SQL 修复。
+			"account_cargo_created": "true",
+			"account_cargo_level":   "240",
+			"account_cargo_gold":    "0",
 		},
 		CreatedAt: now,
 		UpdatedAt: now,

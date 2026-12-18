@@ -275,9 +275,9 @@ func TestSaveNewCharacterSeedsCSharpDefaultState(t *testing.T) {
 	if err != nil || !found {
 		t.Fatalf("container settings found=%t err=%v", found, err)
 	}
-	if container.Values["main_list_param16"] != "0" ||
-		container.Values["avatar_list_param16"] != "0" ||
-		container.Values["personal_cargo_list_param16"] != "8" ||
+	if container.Values["main_list_param16"] != "24" ||
+		container.Values["avatar_list_param16"] != "56" ||
+		container.Values["personal_cargo_list_param16"] != "264" ||
 		container.Values["revive_coin_wallet_slot"] != "1" {
 		t.Fatalf("container settings = %+v", container.Values)
 	}

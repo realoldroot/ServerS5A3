@@ -43,6 +43,11 @@ const (
 	currentExeInitialMainSlotCount          = 0
 	currentExeInitialAvatarExpansion        = 0
 	currentExeInitialPersonalCargoSlotCount = 8
+	// 2026-12-18: 新建角色直接写满容器。上面三个常量仍用于旧角色/缺失状态的兜底，
+	// 避免影响已有的升级券和商城升级逻辑。
+	maxCurrentExeMainSlotCount          = 24
+	maxCurrentExeAvatarExpansion        = 56
+	maxCurrentExePersonalCargoSlotCount = 264
 	// 装扮栏扩展券：商城共 8 个阶段，每阶段 +7 格（PVF [explain] 的"增加7格"），
 	// 持久化到 op13 头部的 avatar_list_param16 = stage*7（合法值 0..56）。
 	currentExeAvatarExpansionStep     = 7
@@ -117,8 +122,13 @@ func (s *Service) newCharacterCSharpDefaultSettings(ctx context.Context, record 
 		ctx = context.Background()
 	}
 	job, _ := characterJobByte(record)
+	container := newCharacterContainerStateSettings(record.CharacterID, now)
+	// 新建角色背包、装扮栏、角色金库直接满档；存量角色由部署 SQL 修复。
+	container.Values["main_list_param16"] = strconv.Itoa(maxCurrentExeMainSlotCount)
+	container.Values["avatar_list_param16"] = strconv.Itoa(maxCurrentExeAvatarExpansion)
+	container.Values["personal_cargo_list_param16"] = strconv.Itoa(maxCurrentExePersonalCargoSlotCount)
 	return []dnfrepo.SettingsRecord{
-		newCharacterContainerStateSettings(record.CharacterID, now),
+		container,
 		newCharacterInitBodiesSettings(record.CharacterID, now),
 		s.newCharacterHotkeySettings(ctx, record.CharacterID, job, now),
 	}
