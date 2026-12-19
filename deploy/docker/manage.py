@@ -109,6 +109,7 @@ RUNTIME_COMPATIBILITY_VALUES = {
     "DNFBRIDGE_MILEAGE_SHOP_ENABLED": ("off", "on"),
     BLACK_DIAMOND_SECRET_SHOP_KEY: ("off", "on"),
     "DNFBRIDGE_MAP_CACHE": ("true", "false", "on", "off"),
+    "DNFBRIDGE_GM_EDIT_PROTECTION": ("true", "false", "on", "off"),
     "DNFBRIDGE_PVF_IMAGE": ("auto", "on", "off", "true", "false", "1", "0"),
     "DNFBRIDGE_PVF_READ_CACHE_MIB": None,
     "DNFBRIDGE_EVENT_QUEUE_SIZE": None,
