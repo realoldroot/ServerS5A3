@@ -37,19 +37,26 @@ func RecordedLifetimeClears(character repo.CharacterRecord, mode byte) int64 {
 
 // WeeklyPolicy is explicit deployment policy. Neither packet1442 nor the PVF
 // WEEKLY CLEAR COUNT field establishes a weekday; callers must supply it.
+// Daily 表示周期为“天”：每天 ResetHour 点（UTC+8）开启新周期，
+// ResetWeekday 在该模式下被忽略。
 type WeeklyPolicy struct {
 	ResetWeekday time.Weekday
 	ResetHour    int
+	Daily        bool
 }
 
 func WeeklyEpoch(now time.Time, policy WeeklyPolicy) (int64, error) {
-	if now.IsZero() || policy.ResetWeekday < time.Sunday || policy.ResetWeekday > time.Saturday || policy.ResetHour < 0 || policy.ResetHour > 23 {
+	if now.IsZero() || policy.ResetHour < 0 || policy.ResetHour > 23 ||
+		(!policy.Daily && (policy.ResetWeekday < time.Sunday || policy.ResetWeekday > time.Saturday)) {
 		return 0, ErrWeeklyClearState
 	}
 	local := now.In(time.FixedZone("DNF service UTC+8", 8*60*60))
 	reset := time.Date(local.Year(), local.Month(), local.Day(), policy.ResetHour, 0, 0, 0, local.Location())
 	if local.Before(reset) {
 		reset = reset.AddDate(0, 0, -1)
+	}
+	if policy.Daily {
+		return reset.Unix(), nil
 	}
 	back := (int(reset.Weekday()) - int(policy.ResetWeekday) + 7) % 7
 	return reset.AddDate(0, 0, -back).Unix(), nil

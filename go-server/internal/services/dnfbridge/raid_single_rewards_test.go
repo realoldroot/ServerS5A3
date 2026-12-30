@@ -224,7 +224,7 @@ func TestRealPVFSingleAntonFinalResultAndAutomaticRewardsWaitForWeeklyAndNeverSt
 		t.Fatal("single final metadata became normal phase break", metadata)
 	}
 	character, _, err := f.repos.Character.Load(context.Background(), "19")
-	policy, _ := currentRaidWeeklyPolicy()
+	policy, _ := currentRaidWeeklyPolicy(1)
 	if used, e := raid.WeeklyClears(character, 1, at, policy); err != nil || e != nil || used != 1 {
 		t.Fatal("single weekly counted more than once", used, err, e)
 	}

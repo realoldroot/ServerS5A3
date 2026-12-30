@@ -100,7 +100,7 @@ func prepareCurrentRaidFinalWeeklyCommand(state runtimeRaidState) (raid.WeeklyCl
 		return raid.WeeklyClearCommand{}, raid.ErrWeeklyClearState
 	}
 	sort.Slice(members, func(i, j int) bool { return members[i].CharacterID < members[j].CharacterID })
-	policy, err := currentRaidWeeklyPolicy()
+	policy, err := currentRaidWeeklyPolicy(b.Mode)
 	if err != nil {
 		return raid.WeeklyClearCommand{}, err
 	}

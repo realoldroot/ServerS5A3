@@ -199,7 +199,7 @@ func TestRealPVFSingleLukeWeeklyFailureRetryAndRewardIdempotency(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	policy, _ := currentRaidWeeklyPolicy()
+	policy, _ := currentRaidWeeklyPolicy(2)
 	used, err := raid.WeeklyClears(c, 2, at, policy)
 	if err != nil || used != 1 {
 		t.Fatal("weekly replay", used, err)

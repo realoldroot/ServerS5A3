@@ -166,7 +166,7 @@ func TestLukeCandidateBridgeTwoSingleRoutes(t *testing.T) {
 				session.channel.ID, session.channel.Type = 32, 32
 				session.loginPacketSeen, session.accountFromToken = true, true
 				s.bindGameSessionCharacter(session, 19)
-				policy, err := currentRaidWeeklyPolicy()
+				policy, err := currentRaidWeeklyPolicy(2)
 				if err != nil {
 					t.Fatal(err)
 				}

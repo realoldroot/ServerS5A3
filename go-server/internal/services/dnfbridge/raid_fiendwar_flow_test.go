@@ -148,7 +148,7 @@ func testCurrentFiendWarTwoBossesAndRewards(t *testing.T, reports bool, hpReport
 			t.Fatal("八人奖励漏发", p.selectedCharacterID)
 		}
 		actor, found, err := f.repos.Character.Load(context.Background(), strconv.Itoa(int(p.selectedCharacterID)))
-		policy, policyErr := currentRaidWeeklyPolicy()
+		policy, policyErr := currentRaidWeeklyPolicy(3)
 		used, countErr := raid.WeeklyClears(actor, 3, now, policy)
 		if !found || err != nil || policyErr != nil || countErr != nil || used != 1 {
 			t.Fatal("每位实际达标成员周次数应为一次", found, err, countErr, used)

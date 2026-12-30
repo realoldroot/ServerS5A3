@@ -124,6 +124,43 @@ func TestWeeklyClearConcurrentGroupCommitsRespectActualLimit(t *testing.T) {
 	}
 }
 
+// Daily 周期只按 ResetHour 切分，不再回退到某个星期。
+func TestWeeklyEpochDailyBoundary(t *testing.T) {
+	daily := WeeklyPolicy{ResetWeekday: time.Thursday, ResetHour: 6, Daily: true}
+	local := time.FixedZone("UTC+8", 8*60*60)
+	previous := time.Date(2026, 10, 6, 6, 0, 0, 0, local).Unix()
+	current := time.Date(2026, 10, 7, 6, 0, 0, 0, local).Unix()
+	for _, tc := range []struct {
+		name string
+		now  time.Time
+		want int64
+	}{
+		{"before_reset", time.Date(2026, 10, 7, 5, 59, 59, 0, local), previous},
+		{"at_reset", time.Date(2026, 10, 7, 6, 0, 0, 0, local), current},
+	} {
+		got, err := WeeklyEpoch(tc.now, daily)
+		if err != nil || got != tc.want {
+			t.Fatal(tc.name, got, tc.want, err)
+		}
+	}
+	g, cmd := weeklyFixture(t)
+	cmd.Policy = daily
+	cmd.CompletedAt = time.Date(2026, 10, 7, 8, 0, 0, 0, local)
+	if _, err := CommitWeeklyClear(context.Background(), g, cmd); err != nil {
+		t.Fatal(err)
+	}
+	character, _, _ := g.Character.Load(context.Background(), "1")
+	if used, err := WeeklyClears(character, 1, time.Date(2026, 10, 7, 20, 0, 0, 0, local), daily); err != nil || used != 1 {
+		t.Fatal("same day count lost", used, err)
+	}
+	if used, err := WeeklyClears(character, 1, time.Date(2026, 10, 8, 5, 0, 0, 0, local), daily); err != nil || used != 1 {
+		t.Fatal("reset happened before daily boundary", used, err)
+	}
+	if used, err := WeeklyClears(character, 1, time.Date(2026, 10, 8, 6, 0, 0, 0, local), daily); err != nil || used != 0 {
+		t.Fatal("daily boundary did not reset", used, err)
+	}
+}
+
 func TestWeeklyClearLateWrongOwnerAndCorruptStateRollbackWholeGroup(t *testing.T) {
 	for _, kind := range []string{"wrong_owner", "future_epoch", "partial_marker", "duplicate_owner", "missing_transaction"} {
 		t.Run(kind, func(t *testing.T) {

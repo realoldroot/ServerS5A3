@@ -79,7 +79,7 @@ func TestCurrentRaidBattleRealPVFAdmissionAndNativeProjection(t *testing.T) {
 						t.Fatal(err)
 					}
 				}
-				policy, _ := currentRaidWeeklyPolicy()
+				policy, _ := currentRaidWeeklyPolicy(byte(route) + 1)
 				epoch, _ := raid.WeeklyEpoch(time.Now(), policy)
 				character, _, _ := f.repos.Character.Load(context.Background(), "19")
 				if name == "weekly_full" || name == "inconsistent_weekly" {

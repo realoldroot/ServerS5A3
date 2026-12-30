@@ -15,11 +15,19 @@ func TestCurrentRaidWeeklyAvailabilityPersistsPerCharacterAndModeOnRebind(t *tes
 	t.Setenv("DNFBRIDGE_RAID_WEEKLY_RESET_HOUR", "6")
 	s, a, b, ac, bc := prepareAccountFriendTest(t)
 	g, _ := s.repositoryGroup()
-	policy, err := currentRaidWeeklyPolicy()
+	policy, err := currentRaidWeeklyPolicy(1)
 	if err != nil {
 		t.Fatal(err)
 	}
 	epoch, err := raid.WeeklyEpoch(time.Now(), policy)
+	if err != nil {
+		t.Fatal(err)
+	}
+	otherPolicy, err := currentRaidWeeklyPolicy(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	otherEpoch, err := raid.WeeklyEpoch(time.Now(), otherPolicy)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -29,7 +37,7 @@ func TestCurrentRaidWeeklyAvailabilityPersistsPerCharacterAndModeOnRebind(t *tes
 		t.Fatal(found, err)
 	}
 	character.Stats = map[string]int64{"raid_weekly_epoch_v1_1": epoch, "raid_weekly_clears_v1_1": 1,
-		"raid_weekly_epoch_v1_2": epoch, "raid_weekly_clears_v1_2": 2, "unrelated": 77}
+		"raid_weekly_epoch_v1_2": otherEpoch, "raid_weekly_clears_v1_2": 2, "unrelated": 77}
 	if err := g.Character.Save(context.Background(), character); err != nil {
 		t.Fatal(err)
 	}
@@ -74,7 +82,7 @@ func TestCurrentRaidWeeklyAvailabilityRejectsInconsistentCountersAndUnauthorized
 			g, _ := s.repositoryGroup()
 			id := strconv.Itoa(int(a.selectedCharacterID))
 			character, _, _ := g.Character.Load(context.Background(), id)
-			policy, _ := currentRaidWeeklyPolicy()
+			policy, _ := currentRaidWeeklyPolicy(1)
 			epoch, _ := raid.WeeklyEpoch(time.Now(), policy)
 			switch bad {
 			case "epoch_without_count":
@@ -105,9 +113,26 @@ func TestCurrentRaidWeeklyAvailabilityRejectsInconsistentCountersAndUnauthorized
 func TestCurrentRaidWeeklyPolicyRejectsInvalidConfiguration(t *testing.T) {
 	for name, raw := range map[string]string{"DNFBRIDGE_RAID_WEEKLY_RESET_DAY": "7", "DNFBRIDGE_RAID_WEEKLY_RESET_HOUR": "24"} {
 		t.Setenv(name, raw)
-		if _, err := currentRaidWeeklyPolicy(); err == nil {
-			t.Fatal("out of range weekly policy accepted")
+		for _, mode := range []byte{1, 2} {
+			if _, err := currentRaidWeeklyPolicy(mode); err == nil {
+				t.Fatal("out of range weekly policy accepted")
+			}
 		}
 		t.Setenv(name, "")
+	}
+}
+
+func TestCurrentRaidWeeklyPolicyAntonDailyOthersWeekly(t *testing.T) {
+	for _, tc := range []struct {
+		mode  byte
+		daily bool
+	}{{1, true}, {2, false}, {3, false}} {
+		policy, err := currentRaidWeeklyPolicy(tc.mode)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if policy.Daily != tc.daily || policy.ResetHour != 6 {
+			t.Fatal(tc.mode, policy)
+		}
 	}
 }

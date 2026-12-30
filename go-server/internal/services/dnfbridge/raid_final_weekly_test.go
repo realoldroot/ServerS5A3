@@ -88,7 +88,7 @@ func TestRealPVFAntonFinalClearCommitsWeeklyOnceAfterLobbyDeletion(t *testing.T)
 	if len(errs) != 0 || len(completed) != 1 || len(completed[0].Members) != 2 {
 		t.Fatal("frozen final commit", completed, errs)
 	}
-	policy, _ := currentRaidWeeklyPolicy()
+	policy, _ := currentRaidWeeklyPolicy(1)
 	for id, want := range map[string]int{"19": 1, "20": 1, "21": 0} {
 		character, _, _ := f.repos.Character.Load(context.Background(), id)
 		used, err := raid.WeeklyClears(character, 1, now, policy)
@@ -112,7 +112,7 @@ func TestRealPVFAntonFinalWeeklyTransactionFailureBackoffAndRetry(t *testing.T) 
 	if len(completed) != 0 || len(errs) != 1 {
 		t.Fatal("failure accepted", completed, errs)
 	}
-	policy, _ := currentRaidWeeklyPolicy()
+	policy, _ := currentRaidWeeklyPolicy(1)
 	for _, id := range []string{"19", "20"} {
 		character, _, _ := f.repos.Character.Load(context.Background(), id)
 		used, err := raid.WeeklyClears(character, 1, now, policy)
@@ -220,7 +220,7 @@ func TestRealPVFAntonSingleFinalWeeklyRequiresWholeActualSequence(t *testing.T) 
 		t.Fatal(completed, errs)
 	}
 	character, _, _ := f.repos.Character.Load(context.Background(), "19")
-	policy, _ := currentRaidWeeklyPolicy()
+	policy, _ := currentRaidWeeklyPolicy(1)
 	if used, err := raid.WeeklyClears(character, 1, now, policy); err != nil || used != 1 {
 		t.Fatal("single final weekly", used, err)
 	}

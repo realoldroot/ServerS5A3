@@ -32,7 +32,7 @@ func realSingleAntonHPFixture(t *testing.T, weekly int) (*raidStartGuardFixture,
 	session.loginPacketSeen, session.accountFromToken = true, true
 	f.service.bindGameSessionCharacter(session, 19)
 	if weekly != 0 {
-		policy, err := currentRaidWeeklyPolicy()
+		policy, err := currentRaidWeeklyPolicy(1)
 		if err != nil {
 			t.Fatal(err)
 		}

@@ -238,7 +238,9 @@ func (s *Service) prepareCurrentRaidBattle(session *gameSession, state runtimeRa
 	if err != nil {
 		return nil, err
 	}
-	policy, err := currentRaidWeeklyPolicy()
+	now := time.Now()
+	mode := state.RouteOrRaidType + 1
+	policy, err := currentRaidWeeklyPolicy(mode)
 	if err != nil {
 		return nil, err
 	}
@@ -248,8 +250,6 @@ func (s *Service) prepareCurrentRaidBattle(session *gameSession, state runtimeRa
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), createWriteTimeout)
 	defer cancel()
-	now := time.Now()
-	mode := state.RouteOrRaidType + 1
 	single := state.TailFlag == 1
 	if state.CurrentLayout {
 		single = state.CurrentUIFlags[0] == 1

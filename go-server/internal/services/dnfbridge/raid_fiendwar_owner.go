@@ -68,7 +68,7 @@ func (s *Service) prepareCurrentFiendWarBattle(p *gameSession, state runtimeRaid
 	ctx, cancel := context.WithTimeout(context.Background(), createWriteTimeout)
 	defer cancel()
 	now := time.Now()
-	policy, err := currentRaidWeeklyPolicy()
+	policy, err := currentRaidWeeklyPolicy(3)
 	if err != nil {
 		return nil, err
 	}
@@ -227,7 +227,7 @@ func (s *Service) consumeCurrentFiendWarEntryChanges(p *gameSession, state runti
 		debit.RefundItemID = b.FiendWarConfig.RetryItem.ItemID
 		debit.RefundCount = int64(b.FiendWarConfig.RetryItem.Count)
 	}
-	policy, err := currentRaidWeeklyPolicy()
+	policy, err := currentRaidWeeklyPolicy(3)
 	if err != nil {
 		return nil, err
 	}

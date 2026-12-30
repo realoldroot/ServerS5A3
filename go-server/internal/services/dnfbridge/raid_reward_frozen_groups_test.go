@@ -213,7 +213,7 @@ func TestRealPVFAntonRegroupFinalGrantsBothPoolsAndReplaysWithoutDuplication(t *
 					t.Fatal("duplicate grant", id)
 				}
 				ch, _, err := f.repos.Character.Load(context.Background(), key)
-				policy, _ := currentRaidWeeklyPolicy()
+				policy, _ := currentRaidWeeklyPolicy(1)
 				used, countErr := raid.WeeklyClears(ch, 1, time.Now(), policy)
 				if err != nil || countErr != nil || used != 1 {
 					t.Fatal("weekly completion duplicated", id, used, err, countErr)

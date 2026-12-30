@@ -14,10 +14,11 @@ import (
 const currentRaidWeeklyAvailabilityMsgID uint16 = 1442
 
 // This is an explicit service policy, not a weekday inferred from packet1442.
+// mode 1（安图恩）按天重置，其余模式仍按每周四；重置小时沿用同一部署开关。
 // Deployment defaults to Thursday06:00 UTC+8. Existing v1 counters retain their
 // recorded epoch; no old history is synthesized when the v1 owner has no rows.
-func currentRaidWeeklyPolicy() (raid.WeeklyPolicy, error) {
-	policy := raid.WeeklyPolicy{ResetWeekday: time.Thursday, ResetHour: 6}
+func currentRaidWeeklyPolicy(mode byte) (raid.WeeklyPolicy, error) {
+	policy := raid.WeeklyPolicy{ResetWeekday: time.Thursday, ResetHour: 6, Daily: mode == 1}
 	for _, field := range []struct {
 		name string
 		max  int
@@ -57,14 +58,14 @@ func (s *Service) sendCurrentRaidWeeklyAvailability(session *gameSession, source
 	if !found || character.AccountID != s.accountIDForSession(session) || !s.boundGameSessionCharacterCurrent(identity) {
 		return fmt.Errorf("raid weekly availability owner changed")
 	}
-	policy, err := currentRaidWeeklyPolicy()
-	if err != nil {
-		return err
-	}
 	now := time.Now()
 	used := make(map[byte]int, 3)
 	for mode := byte(1); mode <= 3; mode++ {
-		count, err := raid.WeeklyClears(character, mode, now, policy)
+		modePolicy, err := currentRaidWeeklyPolicy(mode)
+		if err != nil {
+			return err
+		}
+		count, err := raid.WeeklyClears(character, mode, now, modePolicy)
 		if err != nil {
 			return err
 		}
