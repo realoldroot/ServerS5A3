@@ -135,6 +135,7 @@ RUNTIME_COMPATIBILITY_VALUES = {
     "DNFBRIDGE_HOTKEY_SEEDED_LAYOUT": ("off",),
     "DNFBRIDGE_HOTKEY_ACCOUNT_SYNC": ("off", "on"),
     "DNFBRIDGE_RAID_CLEAR_ANNOUNCEMENT": ("off", "raid", "all"),
+    "DNFBRIDGE_ITEM_USAGE_IGNORE_WEEKLY": None,
     "DNFBRIDGE_BASTET_ORDEAL_ENABLED": ("off", "on"),
     "DNFBRIDGE_GUILD_LEVEL_LADDER": None,
     "DNFBRIDGE_SKILL_SWITCH_CANDIDATE_PAIRS": ("off",),
@@ -263,6 +264,9 @@ def runtime_compatibility_env(config):
                     not re.fullmatch(r"[0-9]+", value) or not 0 <= int(value) <= 5000
                 ):
                     raise ValueError("DNFBRIDGE_GUILD_PRESENCE_COALESCE_MS must be off/false/none or an integer from 0 to 5000")
+            elif key == "DNFBRIDGE_ITEM_USAGE_IGNORE_WEEKLY":
+                if value and not re.fullmatch(r"[0-9]{1,10}(,[0-9]{1,10})*", value):
+                    raise ValueError("DNFBRIDGE_ITEM_USAGE_IGNORE_WEEKLY must be empty or comma-separated item ids")
             elif key == "DNFBRIDGE_GUILD_PRESENCE_PERSIST_MIN_INTERVAL_SEC":
                 if value not in ("off", "false", "none") and (
                     not re.fullmatch(r"[0-9]+", value) or not 0 <= int(value) <= 3600
