@@ -67,6 +67,8 @@ func buildCurrentItemUsageBodies(character repo.CharacterRecord, inventory repo.
 		if err != nil || definition == nil {
 			continue
 		}
+		// 与使用路径同口径：白名单道具不投影每周计数，客户端看到的就是"只有每日次数"。
+		definition = applyCurrentItemUsageIgnoreWeekly(id, definition)
 		d, w := itemusage.Counts(character, *definition, now)
 		if definition.Daily {
 			daily[id] = d

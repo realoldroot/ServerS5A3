@@ -689,6 +689,10 @@ func (s *Service) Start(ctx context.Context) error {
 		// 外观记录 LinkItemId 档（开关本体同样在 dnfbridge/clone_avatar.go）：
 		// on（默认）= 克隆件把"自己"写进外观列表的 LinkItemId u32；off = 回到 0。
 		"clone_avatar_row_clear_id", cloneAvatarRowClearIDMode(),
+		// 每周使用次数忽略白名单（开关本体在 item_usage_weekly_ignore.go）：
+		// 空 = 全部按 PVF 的每周次数；列出的道具（逗号分隔 id）忽略每周段、只保留每日次数，
+		// 于是每天 06:00 自然重置。线上当前值：10162064（魔能吸食阻断装置礼盒）。
+		"item_usage_ignore_weekly", currentItemUsageIgnoreWeeklyList(),
 		"channel_server_index", s.channelServerID(),
 		"advertise_server_index", s.channelAdvertiseID(),
 		"channel_info_body_mode", s.channelInfoBodyMode(),

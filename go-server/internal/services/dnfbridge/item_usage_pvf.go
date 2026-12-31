@@ -29,7 +29,13 @@ func resolveCurrentItemUsageDefinition(catalog *pvfDungeonDropCatalog, itemID in
 	if err != nil {
 		return nil, err
 	}
-	return itemusage.FromPVF(uint32(itemID), doc)
+	d, err := itemusage.FromPVF(uint32(itemID), doc)
+	if err != nil {
+		return nil, err
+	}
+	// 运营白名单（DNFBRIDGE_ITEM_USAGE_IGNORE_WEEKLY）在这里覆盖"每周次数"段：
+	// PVF 声明不变，只把运行时的每周上限忽略掉，每日上限照旧按 06:00 周期重置。
+	return applyCurrentItemUsageIgnoreWeekly(uint32(itemID), d), nil
 }
 
 func (s *Service) alignedItemUsageResolverForCommand(opcode dnfenum.CmdPacket) alignedcmd.ItemUsageResolver {
